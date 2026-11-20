@@ -57,8 +57,9 @@ STATICFILES_FINDERS = [
 ]
 
 
-# Make this unique, and don't share it with anybody.
-SECRET_KEY = "y2vu=4qarl)p=g_blq_c4afk!p6u_cor1gy1k@05ro=+tf7+)g"
+# Committed, so public. Set SECRET_KEY in settings_local.py anywhere reachable.
+INSECURE_DEFAULT_SECRET_KEY = "y2vu=4qarl)p=g_blq_c4afk!p6u_cor1gy1k@05ro=+tf7+)g"
+SECRET_KEY = INSECURE_DEFAULT_SECRET_KEY
 
 # List of callables that know how to import templates from various sources.
 TEMPLATE_LOADERS = (
