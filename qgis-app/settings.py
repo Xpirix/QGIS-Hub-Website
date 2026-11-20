@@ -196,10 +196,13 @@ LOGIN_REDIRECT_URL = "/"
 HAYSTACK_CONNECTIONS = {"default": "whoosh"}
 HAYSTACK_WHOOSH_PATH = SITE_ROOT + "/search-index"
 
+# rebuild_index deletes and recreates this directory, so never point it at a mountpoint.
 HAYSTACK_CONNECTIONS = {
     "default": {
         "ENGINE": "haystack.backends.whoosh_backend.WhooshEngine",
-        "PATH": os.path.join(os.path.dirname(__file__), "whoosh_index"),
+        "PATH": os.environ.get(
+            "WHOOSH_INDEX_PATH", os.path.join(os.path.dirname(__file__), "whoosh_index")
+        ),
     },
 }
 
