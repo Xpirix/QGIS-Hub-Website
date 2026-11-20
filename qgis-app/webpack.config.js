@@ -6,24 +6,6 @@ const webpack = require('webpack');
 const mode = process.argv.indexOf("production") !== -1 ? "production" : "development";
 console.log(`Webpack mode: ${mode}`);
 
-let plugins = [
-  new BundleTracker({ path: __dirname, filename: 'webpack-stats.json' }),
-  new MiniCssExtractPlugin({
-    filename: 'css/[name].[contenthash].css',
-  }),
-  new webpack.ProvidePlugin({
-    $: 'jquery',
-    jQuery: 'jquery',
-    'window.jQuery': 'jquery'
-  })
-];
-
-if (mode === 'development') {
-  // Only add LiveReloadPlugin in development mode
-  const LiveReloadPlugin = require('webpack-livereload-plugin');
-  plugins.push(new LiveReloadPlugin({ appendScriptTag: true }));
-}
-
 module.exports = {
   entry: {
     main: './static/js/index',
@@ -34,7 +16,17 @@ module.exports = {
     path: path.resolve('./static/bundles'),
     filename: "[name].[contenthash].js"
   },
-  plugins: plugins,
+  plugins: [
+    new BundleTracker({ path: __dirname, filename: 'webpack-stats.json' }),
+    new MiniCssExtractPlugin({
+      filename: 'css/[name].[contenthash].css',
+    }),
+    new webpack.ProvidePlugin({
+      $: 'jquery',
+      jQuery: 'jquery',
+      'window.jQuery': 'jquery'
+    })
+  ],
   module: {
     rules: [
       {
