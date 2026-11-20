@@ -1,3 +1,7 @@
+# settings.py ships a public key. Set your own on every server people can reach.
+# Generate one with: openssl rand -base64 48
+# SECRET_KEY = 'change-me'
+
 # Host for sending e-mail.
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.resend.com'

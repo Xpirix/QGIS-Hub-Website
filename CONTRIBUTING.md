@@ -87,6 +87,29 @@ $ cp settings_local.py.templ settings_local.py
 
 **IMPORTANT NOTE**: As we are migrating to a declarative based infrastructure, it is preferable to use the `settings_local.py` file for all new Django variables. This file is ignored when commiting so please make sure you define your new variables with an example value (**NOT THE REAL ONE FOR SECRETS AND PASSWORDS**) inside the `settings_local.py.templ` file.
 
+### Where each setting comes from
+
+The settings read their configuration from two places. The environment holds whatever changes between a laptop, Docker and production. `settings_local.py` holds secrets and anything that has no environment variable. It loads last, so a value you set there wins.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `DEBUG` | `True` | Accepts `true`, `1` or `yes` in any case. Turn it off on any public server. |
+| `DOMAIN_NAME` | unset | Public hostnames, comma separated. It fills `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`. While it is unset, the site answers any host. |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | `qgishub`, `qgishub`, empty, `/var/run/postgresql`, `5432` | The database connection. The `DATABASE_*` names from `.env` still work. |
+| `MEDIA_ROOT` | `/home/web/media/` | Where uploads are kept. |
+| `STATIC_ROOT` | `/home/web/static/` | Where `collectstatic` writes. |
+| `WHOOSH_INDEX_PATH` | `qgis-app/whoosh_index` | Where the search index lives. |
+| `GDAL_LIBRARY_PATH`, `GEOS_LIBRARY_PATH` | unset | Explicit paths to libgdal and libgeos. Leave them unset unless Django cannot find the libraries. |
+| `DJANGO_LOCAL_SETTINGS` | `settings_local.py` | The local settings file. A bare name means the file next to `settings_docker.py`. An absolute path can point anywhere. |
+
+The settings also read the e-mail, Sentry, Metabase and LDAP variables. `.env.template` lists them with example values.
+
+When the database host starts with `/`, PostgreSQL reads it as the directory of a unix socket. That suits a local PostgreSQL. docker-compose passes its own host name instead.
+
+Rebuilding the search index deletes the `WHOOSH_INDEX_PATH` directory and creates it again. Point it at a subdirectory of a volume, never at the mountpoint itself, or the rebuild fails.
+
+The `SECRET_KEY` in `settings.py` is in the repository, so it is public. Set your own in `settings_local.py` on every server people can reach. The committed value is named `INSECURE_DEFAULT_SECRET_KEY`, so a deployment can check that it was replaced.
+
 ### Spin up the development environment
 
 - Build and spin container
