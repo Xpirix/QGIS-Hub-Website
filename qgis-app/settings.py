@@ -324,6 +324,7 @@ LOGGING = {
     },
 }
 
+EMAIL_TIMEOUT = 10
 
 # auth overrids
 from settings_auth import *
