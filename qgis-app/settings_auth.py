@@ -14,9 +14,8 @@ AUTHENTICATION_BACKENDS = (
 )
 
 if ast.literal_eval(os.environ.get("ENABLE_LDAP", "False")):
-    AUTHENTICATION_BACKENDS = (
-        "django_auth_ldap.backend.LDAPBackend",
-    ) + AUTHENTICATION_BACKENDS
+    # Last, so local and social accounts sign in without waiting for the directory.
+    AUTHENTICATION_BACKENDS += ("django_auth_ldap.backend.LDAPBackend",)
     # Baseline configuration.
     AUTH_LDAP_SERVER_URI = "ldaps://ldap.osgeo.org"
 
@@ -31,3 +30,8 @@ AUTH_LDAP_USER_ATTR_MAP = {
 }
 # Cache group memberships for an hour to minimize LDAP traffic
 AUTH_LDAP_CACHE_TIMEOUT = 3600
+# Give up quickly when the directory cannot be reached, so the local backends run.
+AUTH_LDAP_CONNECTION_OPTIONS = {
+    ldap.OPT_NETWORK_TIMEOUT: 5,
+    ldap.OPT_TIMEOUT: 10,
+}
