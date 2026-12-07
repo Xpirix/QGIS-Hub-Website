@@ -14,9 +14,8 @@ AUTHENTICATION_BACKENDS = (
 )
 
 if ast.literal_eval(os.environ.get("ENABLE_LDAP", "False")):
-    AUTHENTICATION_BACKENDS = (
-        "django_auth_ldap.backend.LDAPBackend",
-    ) + AUTHENTICATION_BACKENDS
+    # Last, so local and social accounts sign in without waiting for the directory.
+    AUTHENTICATION_BACKENDS += ("django_auth_ldap.backend.LDAPBackend",)
     # Baseline configuration.
     AUTH_LDAP_SERVER_URI = "ldaps://ldap.osgeo.org"
 
