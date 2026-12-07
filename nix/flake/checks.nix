@@ -30,9 +30,9 @@
       }
       # A virtual machine needs KVM, so this one cannot run on darwin.
       // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-        nixos-service = pkgs.callPackage ../tests/nixos-service.nix {
-          inherit postgresql qgis-hub;
-        };
+        nixos-service = pkgs.testers.runNixOSTest (
+          import ../tests/nixos-service.nix { inherit postgresql qgis-hub; }
+        );
       };
     };
 }
